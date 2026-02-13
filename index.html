@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>dカード GOLD ご提案マスター</title>
+    
+    <style>
+        :root { 
+            --primary: #d4af37; /* シャンパンゴールド */
+            --secondary: #fceabb; /* ラメ・ハイライト */
+            --text: #4a3b00; 
+            --bg: #fffbf0;
+            --card-bg: #ffffff;
+        }
+        body { font-family: "Helvetica Neue", Arial, sans-serif; background: var(--bg); margin: 0; display: flex; flex-direction: column; align-items: center; min-height: 100vh; -webkit-user-select: none; color: var(--text); }
+        
+        /* ラメ感のあるヘッダー */
+        header { 
+            background: linear-gradient(135deg, #b8860b 0%, #d4af37 50%, #fceabb 100%); 
+            color: white; width: 100%; text-align: center; padding: 16px 0; 
+            box-shadow: 0 4px 15px rgba(184, 134, 11, 0.4); 
+            position: sticky; top: 0; z-index: 100; 
+            border-bottom: 2px solid #fff;
+        }
+        h1 { margin: 0; font-size: 1.2rem; letter-spacing: 0.05em; text-shadow: 1px 1px 3px rgba(0,0,0,0.2); }
+        .update-info { font-size: 0.7rem; color: #fff; margin-top: 4px; font-weight: bold; opacity: 0.95; }
+        
+        .progress-container { width: 100%; background: #e0d5b5; height: 5px; }
+        #progress-bar { background: linear-gradient(90deg, #d4af37, #fceabb); width: 0%; height: 100%; transition: 0.4s ease-out; }
+
+        .stat-area { font-size: 0.8rem; margin-top: 15px; opacity: 0.8; color: #886600; font-weight: bold; letter-spacing: 0.05em; }
+
+        .container { width: 90%; max-width: 400px; margin-top: 25px; perspective: 1000px; }
+        .card { width: 100%; height: 350px; position: relative; transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; }
+        .card.is-flipped { transform: rotateY(180deg); }
+        
+        .card-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 25px; box-sizing: border-box; border-radius: 16px; box-shadow: 0 10px 30px rgba(184, 134, 11, 0.25); background: var(--card-bg); color: #333; border: 1px solid #eee; }
+        
+        /* 表面に微細なラメノイズ */
+        .card-front { 
+            border-top: 6px solid var(--primary); 
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+        }
+        .card-back { transform: rotateY(180deg); background: #fffdf5; border: 3px solid var(--primary); }
+        
+        .cat-badge { position: absolute; top: 15px; left: 15px; background: linear-gradient(135deg, #d4af37, #b8860b); padding: 4px 12px; border-radius: 20px; font-size: 0.7rem; color: white; font-weight: bold; letter-spacing: 0.05em; box-shadow: 0 2px 5px rgba(0,0,0,0.15); }
+        .question { font-size: 1.2rem; font-weight: bold; line-height: 1.5; text-align: center; color: #4a3b00; }
+        .answer { font-size: 1.1rem; line-height: 1.6; text-align: left; width: 100%; color: #333; }
+        .answer strong { color: #b8860b; border-bottom: 2px solid rgba(212, 175, 55, 0.3); }
+        
+        .tap-hint { margin-top: 25px; color: #aaa; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; }
+
+        .controls { margin-top: 30px; display: flex; gap: 15px; width: 90%; max-width: 400px; }
+        button { flex: 1; padding: 16px; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; font-size: 0.95rem; transition: 0.2s; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        button:active { transform: scale(0.96); }
+        .btn-check { background: linear-gradient(135deg, #d4af37, #fceabb); color: #4a3b00; text-shadow: 0 1px 0 rgba(255,255,255,0.4); }
+        .btn-next { background: #555; color: white; }
+        
+        .btn-reset { margin-top: 25px; background: transparent; color: #998855; text-decoration: underline; font-size: 0.75rem; border: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>dカード GOLD ご提案マスター</h1>
+    <div class="update-info">2026.2 改定対応版</div>
+</header>
+<div class="progress-container"><div id="progress-bar"></div></div>
+<div class="stat-area" id="stat-text">Ready...</div>
+
+<div class="container">
+    <div class="card" id="card" onclick="this.classList.toggle('is-flipped')">
+        <div class="card-face card-front">
+            <span class="cat-badge" id="cat-display">-</span>
+            <div class="question" id="q-display">タップして開始</div>
+            <div class="tap-hint">Tap to Flip</div>
+        </div>
+        <div class="card-face card-back">
+            <div class="answer" id="a-display">---</div>
+            <div class="tap-hint" style="color:var(--primary)">Back</div>
+        </div>
+    </div>
+</div>
+
+<div class="controls">
+    <button class="btn-check" onclick="markAsLearned()">覚えた</button>
+    <button class="btn-next" onclick="nextCard()">次へ</button>
+</div>
+
+<button class="btn-reset" onclick="resetProgress()">進捗リセット</button>
+
+<script>
+    const allData = [
+        // ■基本スペック
+        { cat: "基本", q: "dカード GOLDの年会費はいくら？", a: "<strong>11,000円（税込）</strong>です。<br>（月額換算だと約920円です）" },
+        { cat: "基本", q: "家族カードの年会費は？", a: "<strong>1枚目は無料</strong>です。<br>（夫婦で持てば1人あたり5,500円。最強の訴求点です）" },
+        { cat: "還元", q: "ドコモケータイ料金（eximo/ドコモMAX等）のポイント還元率は？", a: "<strong>10%還元</strong>です。<br>（1,000円につき100ポイントたまります）" },
+        { cat: "還元", q: "「ドコモでんき Green」の料金支払時の還元率は？", a: "<strong>最大10%還元</strong>です。<br>（通常カードだとここまでの還元はありません）" },
+        { cat: "還元", q: "通常のショッピング（街のお店）での還元率は？", a: "<strong>1.0%</strong> です。<br>（100円につき1ポイント）" },
+
+        // ■プラン別メリット（ahamo / ドコモmini）
+        { cat: "ahamo", q: "「ahamo」契約者がGOLDを持つ最大のメリットは？", a: "データ容量が<strong>＋5GB増量</strong>されます。<br>（dカードボーナスパケット）" },
+        { cat: "ahamo", q: "「ahamo」の利用料金に対して、10%還元（300pt等）はつく？", a: "<strong>上限300ポイント</strong>までです。<br>（全額10%ではないため、データ増量がメイン特典となります）" },
+        { cat: "mini", q: "「ドコモmini」契約者にとっての最大のメリットは？", a: "<strong>「dカードお支払割（-550円）」</strong>が適用されることです。<br>（irumoの-187円より割引額が大きく、持つ価値が高いです）" },
+        { cat: "対象", q: "「ドコモ光」の料金はプランに関係なく10%還元の対象？", a: "<strong>対象です。</strong><br>（ahamoやmini契約者でも、家のネット代からはしっかり10%還元されます）" },
+        { cat: "対象", q: "端末代金の分割支払金は10%還元の対象？", a: "<strong>対象外</strong>です。<br>（あくまで「基本使用料・通話通信料」が対象です）" },
+
+        // ■補償・特典（2026年改定対応）
+        { cat: "補償", q: "ケータイ補償の「最大補償金額」はいくらに増額された？", a: "最大<strong>12万円</strong>にアップしました。<br>（2026年1月改定。期間は3年間です）" },
+        { cat: "補償", q: "この補償は「画面割れの修理」にも使える？", a: "<strong>使えません。</strong><br>「全損（水濡れ・紛失・修理不能）」時の<strong>買い替え費用</strong>を補償するものです。" },
+        { cat: "特典", q: "年間利用額特典（クーポン）で、年会費の元が取れる決済額のラインは？", a: "年間<strong>100万円利用</strong>（月約8.4万円）で11,000円相当のクーポンが貰え、実質無料になります。" },
+        { cat: "特典", q: "国内空港ラウンジは利用できる？", a: "はい。国内主要空港のラウンジが<strong>無料</strong>で利用可能です。<br>（家族カード会員も対象です）" },
+
+        // ■獲得トーク・投資
+        { cat: "投資", q: "NISA（dカード積立）をする際のポイント還元率は？", a: "マネックス証券での積立で <strong>1.1%</strong> 還元です。<br>（通常カードより有利に資産形成ができます）" },
+        { cat: "提案", q: "年会費（11,000円）の損益分岐点となる「ドコモ利用料」の目安は？", a: "月々 <strong>約10,000円</strong>の利用があれば、ポイントだけで年会費をペイできます。" },
+        { cat: "提案", q: "お客様からのご指摘（年会費が高い）に対する切り返しは？", a: "「光熱費や食費をこのカードにまとめれば、<strong>年間特典（1.1万円分）で年会費は実質0円</strong>になります。さらに携帯料金10%還元は丸儲けです。」" },
+        { cat: "提案", q: "「ポイントはあまり使わない」というお客様への提案は？", a: "「貯まったポイントは、<strong>毎月のケータイ料金に自動で充当</strong>できます。実質的に現金値引きと同じです。」" },
+        { cat: "結論", q: "結論、dカード GOLDを提案すべきお客様は？", a: "<strong>「ドコモ光契約者」「家族でドコモ利用」「年間100万決済する人」</strong>のいずれか1つでも当てはまれば、必ず得をします。" }
+    ];
+
+    const STORAGE_KEY = 'dcardGold_v2026_Proposal';
+
+    let learnedIndexes = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    let currentIndex = 0;
+
+    function updateDisplay() {
+        const remaining = allData.filter((_, i) => !learnedIndexes.includes(i));
+        const progress = (learnedIndexes.length / allData.length) * 100;
+        
+        document.getElementById('progress-bar').style.width = progress + '%';
+        document.getElementById('stat-text').textContent = `習得済み: ${learnedIndexes.length} / 全${allData.length}問`;
+
+        if (remaining.length === 0) {
+            document.getElementById('cat-display').textContent = "GOLD MASTER";
+            document.getElementById('q-display').innerHTML = "dカード GOLDの知識を<br>完全習得しました！";
+            document.getElementById('a-display').innerHTML = "年会費の壁を越える提案力で、<br>最高のお客様満足を実現してください。";
+            document.getElementById('card').classList.remove('is-flipped');
+            return;
+        }
+
+        while (learnedIndexes.includes(currentIndex)) {
+            currentIndex = (currentIndex + 1) % allData.length;
+        }
+
+        const data = allData[currentIndex];
+        document.getElementById('cat-display').textContent = data.cat;
+        document.getElementById('q-display').innerHTML = data.q;
+        document.getElementById('a-display').innerHTML = data.a;
+        document.getElementById('card').classList.remove('is-flipped');
+    }
+
+    function markAsLearned() {
+        if (!learnedIndexes.includes(currentIndex)) {
+            learnedIndexes.push(currentIndex);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(learnedIndexes));
+            nextCard();
+        }
+    }
+
+    function nextCard() {
+        currentIndex = (currentIndex + 1) % allData.length;
+        updateDisplay();
+    }
+
+    function resetProgress() {
+        if (confirm('進捗をリセットして最初から学習しますか？')) {
+            learnedIndexes = [];
+            localStorage.removeItem(STORAGE_KEY);
+            currentIndex = 0;
+            updateDisplay();
+        }
+    }
+
+    updateDisplay();
+</script>
+</body>
+</html>
